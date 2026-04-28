@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@theme {
+  --color-civic-ink-light: #1A222D;
+  --color-civic-ink: #0D1117;
+  --color-civic-paper: #F5F0E8;
+  --color-urgent-red: #E63946;
+  --color-active-green: #2A9D8F;
+  --color-pending-amber: #E9C46A;
+  --color-data-blue: #457B9D;
+  --color-surface: #FFFFFF;
+  --color-surface-elevated: #F8F6F2;
+  --color-border: #E2DDD6;
+  --color-text-primary: #1A1A2E;
+  --color-text-secondary: #6B7280;
+
+  --font-display: "Syne", "DM Serif Display", serif;
+  --font-body: "IBM Plex Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+/* CivicAI Base Styles and Typography */
+@layer base {
+  body {
+    background-color: var(--color-civic-paper);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    color: var(--color-civic-ink);
+    font-weight: 700;
+  }
+
+  code, pre {
+    font-family: var(--font-mono);
+  }
+
+  /* Interactive Elements Focus rings */
+  *:focus-visible {
+    outline: 2px solid var(--color-data-blue);
+    outline-offset: 2px;
+  }
+}
+
+/* CivicAI Glassmorphic & Custom Utilities */
+@layer utilities {
+  .glass-card {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(226, 221, 214, 0.5);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  }
+
+  .elevated-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  }
+
+  .civic-btn-primary {
+    @apply inline-flex items-center justify-center rounded-md text-sm font-medium transition-transform transform hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50;
+    background-color: var(--color-civic-ink);
+    color: var(--color-surface);
+    height: 44px;
+    padding: 0 16px;
+  }
+  
+  .civic-btn-secondary {
+    @apply inline-flex items-center justify-center rounded-md text-sm font-medium transition-transform transform hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50;
+    background-color: var(--color-surface);
+    color: var(--color-civic-ink);
+    border: 1px solid var(--color-border);
+    height: 44px;
+    padding: 0 16px;
+  }
+}

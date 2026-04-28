@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isSuperAdmin() {
+      return isAuthenticated() && request.auth.token.role == 'superadmin';
+    }
+    
+    function isOrgAdmin(orgId) {
+      return isAuthenticated() && request.auth.token.role == 'ngo_admin' && request.auth.token.org_id == orgId;
+    }
+    
+    function belongsToOrg(orgId) {
+      return isAuthenticated() && request.auth.token.org_id == orgId;
+    }
+
+    match /users/{userId} {
+      allow read: if isSuperAdmin() || request.auth.uid == userId || belongsToOrg(resource.data.org_id);
+      allow write: if isSuperAdmin() || request.auth.uid == userId; 
+    }
+
+    match /organizations/{orgId} {
+      allow read: if true; 
+      allow write: if isSuperAdmin() || isOrgAdmin(orgId);
+    }
+
+    match /issues/{issueId} {
+      allow read: if isSuperAdmin() || belongsToOrg(resource.data.org_id);
+      allow create: if isSuperAdmin() || belongsToOrg(request.resource.data.org_id);
+      allow update: if isSuperAdmin() || isOrgAdmin(resource.data.org_id);
+      allow delete: if isSuperAdmin();
+    }
+    
+    match /tasks/{taskId} {
+      allow read: if isSuperAdmin() || belongsToOrg(resource.data.org_id) || resource.data.volunteer_id == request.auth.uid;
+      allow create: if isSuperAdmin() || isOrgAdmin(request.resource.data.org_id);
+      allow update: if isSuperAdmin() || isOrgAdmin(resource.data.org_id) || resource.data.volunteer_id == request.auth.uid;
+    }
+
+    match /volunteers/{volunteerId} {
+      allow read: if isSuperAdmin() || belongsToOrg(resource.data.org_id);
+      allow write: if isSuperAdmin() || isOrgAdmin(resource.data.org_id) || request.auth.uid == resource.data.user_id;
+    }
+
+    match /uploads/{uploadId} {
+      allow read: if isSuperAdmin() || belongsToOrg(resource.data.org_id);
+      allow create: if isSuperAdmin() || belongsToOrg(request.resource.data.org_id);
+      allow update, delete: if isSuperAdmin();
+    }
+
+    match /public_reports/{reportId} {
+      allow create: if true;
+      allow read, update, delete: if isSuperAdmin();
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isSuperAdmin() || resource.data.recipient_id == request.auth.uid;
+      allow write: if false; 
+    }
+
+    match /audit_logs/{logId} {
+      allow read: if isSuperAdmin() || isOrgAdmin(resource.data.org_id);
+      allow write: if false;
+    }
+  }
+}
